@@ -1,6 +1,5 @@
 param (
-    [Parameter(Mandatory)][string]$RepoName,
-    [Parameter(Mandatory)][hashtable]$Keys
+    [Parameter(Mandatory)][string]$RepoName
 )
 $ErrorActionPreference = "Stop"
 # A non-zero exit from a native command (php, wp-cli, zip or pip) stops the
@@ -9,15 +8,16 @@ $ErrorActionPreference = "Stop"
 # scope with & { $PSNativeCommandUseErrorActionPreference = $false; ... }.
 $PSNativeCommandUseErrorActionPreference = $true
 
-if (!$Keys.TestResourceKey) {
+# common-ci puts the organization secret _51DEGREES_RESOURCE_KEY_BESPOKE (a
+# Cloud V5 bespoke key with IsCrawler + CrawlerUsage) into the environment
+# under its own name before this runs. The PHP and Selenium tests read
+# _51DEGREES_RESOURCE_KEY.
+$resourceKey = $env:_51DEGREES_RESOURCE_KEY_BESPOKE
+if (!$resourceKey) {
     Write-Host "::warning file=$($MyInvocation.ScriptName),line=$($MyInvocation.ScriptLineNumber),title=No Resource Key::No resource key was provided, so integration tests will not run."
     return
 }
-
-# The CI workflow feeds TestResourceKey from the org secret
-# _51DEGREES_RESOURCE_KEY_BESPOKE (a Cloud V5 bespoke key with IsCrawler +
-# CrawlerUsage). The PHP and Selenium tests read _51DEGREES_RESOURCE_KEY.
-$env:_51DEGREES_RESOURCE_KEY = $Keys.TestResourceKey
+$env:_51DEGREES_RESOURCE_KEY = $resourceKey
 ./php/run-integration-tests.ps1 -RepoName:$RepoName
 
 $passed = 0
@@ -87,7 +87,7 @@ try {
 
     Write-Host "=== Installing the plugin"
     php $wp plugin install --activate $plugin
-    php $wp option update fiftyonedegrees_resource_key $Keys.TestResourceKey
+    php $wp option update fiftyonedegrees_resource_key $resourceKey
 
     [version]$phpVersion = (-split (php --version))[1]
 
