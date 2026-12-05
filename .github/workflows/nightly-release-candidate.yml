@@ -1,0 +1,21 @@
+name: Nightly Release Candidate
+
+# Builds and tests rc, the next release, every night. Nothing is published.
+on:
+  workflow_dispatch:
+    inputs:
+      common-ci-ref:
+        type: string
+        default: ''
+  schedule:
+    - cron: '25 20 * * *'
+
+jobs:
+  ReleaseCandidate:
+    name: Nightly Release Candidate
+    uses: 51Degrees/common-ci/.github/workflows/nightly-release-candidate.yml@main
+    with:
+      repo-name: ${{ github.event.repository.name }}
+      org-name: ${{ github.event.repository.owner.login }}
+      common-ci-ref: ${{ inputs.common-ci-ref || '' }}
+    secrets: inherit
