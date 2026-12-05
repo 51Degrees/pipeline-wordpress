@@ -2,6 +2,9 @@ name: Nightly Release Candidate
 
 # Builds and tests rc, the next release, every night. Nothing is published.
 on:
+  # Proof only: runs on a push to this branch.
+  push:
+    branches: [tmp/nightly-rc-proof]
   workflow_dispatch:
     inputs:
       common-ci-ref:
